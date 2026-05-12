@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strangerz</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; }
+
+    /* ── Logo ── */
+    .logo {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fff;
+      text-shadow: var(--neon-blur);
+      animation: fadeUp 0.7s ease both;
+      user-select: none;
+    }
+
+    .logo span {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.5);
+    }
+
+    .tagline {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 8px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(460px, 92vw);
+      padding: 36px 32px 32px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      margin-top: 40px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .card::before {
+      inset: 0;
+      box-shadow:
+        inset 0 0 40px rgba(255,255,255,0.02),
+        0 0 1px rgba(255,255,255,0.4),
+        0 0 12px rgba(255,255,255,0.1),
+        0 0 50px rgba(255,255,255,0.04);
+    }
+
+    .card::after {
+      inset: 6px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* ── Section label ── */
+    .label {
+      font-family: var(--font-display);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .section { margin-bottom: 22px; }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    .stat {
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: #fff;
+      text-shadow: var(--neon-blur-sm);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .stat-divider {
+      width: 1px;
+      background: rgba(255,255,255,0.1);
+      align-self: stretch;
+    }
+
+    /* ── Start button ── */
+    .start-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      margin-top: 4px;
+      animation: pulse-glow 3s ease-in-out infinite;
+      position: relative;
+    }
+
+    .start-btn:hover { animation: none; }
+
+    /* ── Footer ── */
+    footer {
+      position: fixed;
+      bottom: 20px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.18);
+      z-index: 1;
+      text-transform: uppercase;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <header>
+    <div class="logo">STRANGER<span>Z</span></div>
+    <div class="tagline">Talk to anyone. Be no one.</div>
+  </header>
+
+  <div class="card neon-box">
+    <!-- Mode -->
+    <div class="section">
+      <div class="label">Mode</div>
+      <div class="mode-toggle" id="mode-toggle">
+        <button class="mode-btn active" data-mode="text">⌨ Text</button>
+        <button class="mode-btn" data-mode="video">◉ Video</button>
+      </div>
+    </div>
+
+    <!-- Interests -->
+    <div class="section">
+      <div class="label">Interests <span style="opacity:0.4; font-size:8px;">(press enter or comma to add)</span></div>
+      <div class="tag-input-wrap" id="tag-wrap">
+        <input
+          class="tag-bare-input"
+          id="tag-input"
+          type="text"
+          placeholder="gaming, anime, music..."
+          maxlength="32"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+
+    <!-- Start -->
+    <button class="btn btn-primary start-btn" id="start-btn">
+      Find a Stranger
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-online">—</div>
+      <div class="stat-label">Online</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num" id="stat-chatting">—</div>
+      <div class="stat-label">Chatting</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num" id="stat-waiting">—</div>
+      <div class="stat-label">Waiting</div>
+    </div>
+  </div>
+
+  <footer>strangerz · anonymous · ephemeral</footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="particles.js"></script>
+  <script>
+    // ── Mode toggle ──────────────────────────────────────────────────────────
+    let selectedMode = "text";
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMode = btn.dataset.mode;
+      });
+    });
+
+    // ── Tag input ────────────────────────────────────────────────────────────
+    const tags = [];
+    const tagWrap = document.getElementById("tag-wrap");
+    const tagInput = document.getElementById("tag-input");
+
+    function addTag(val) {
+      const clean = val.trim().toLowerCase().replace(/,/g, "");
+      if (!clean || tags.includes(clean) || tags.length >= 10) return;
+      tags.push(clean);
+
+      const pill = document.createElement("span");
+      pill.className = "tag-pill";
+      pill.innerHTML = `${clean}<span class="remove" data-tag="${clean}">×</span>`;
+      tagWrap.insertBefore(pill, tagInput);
+
+      pill.querySelector(".remove").addEventListener("click", () => {
+        tags.splice(tags.indexOf(clean), 1);
+        pill.remove();
+      });
+    }
+
+    tagInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        addTag(tagInput.value);
+        tagInput.value = "";
+      } else if (e.key === "Backspace" && !tagInput.value && tags.length) {
+        const last = tags[tags.length - 1];
+        tags.pop();
+        tagWrap.querySelector(`.tag-pill:last-of-type`)?.remove();
+      }
+    });
+
+    tagInput.addEventListener("blur", () => {
+      if (tagInput.value.trim()) { addTag(tagInput.value); tagInput.value = ""; }
+    });
+
+    // ── Stats ────────────────────────────────────────────────────────────────
+    const socket = io();
+
+    function refreshStats() {
+      socket.emit("get_stats");
+    }
+
+    socket.on("stats", ({ online, waiting, chatting }) => {
+      document.getElementById("stat-online").textContent   = online;
+      document.getElementById("stat-waiting").textContent  = waiting;
+      document.getElementById("stat-chatting").textContent = chatting;
+    });
+
+    refreshStats();
+    setInterval(refreshStats, 5000);
+
+    // ── Start ────────────────────────────────────────────────────────────────
+    document.getElementById("start-btn").addEventListener("click", () => {
+      if (tagInput.value.trim()) addTag(tagInput.value);
+
+      // Store to sessionStorage so chat.html can pick them up
+      sessionStorage.setItem("sz_tags", JSON.stringify(tags));
+      sessionStorage.setItem("sz_mode", selectedMode);
+
+      window.location.href = "chat.html";
+    });
+  </script>
+</body>
+</html>
